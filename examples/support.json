@@ -1,0 +1,11 @@
+{
+  "offset": 1,
+  "limit": 3,
+  "rows": [
+    {"id": "alder", "score": 9, "amount": 5},
+    {"id": "cedar", "score": 9, "amount": 25},
+    {"id": "birch", "score": 8, "amount": 40},
+    {"id": "fir", "score": 7, "amount": 10},
+    {"id": "maple", "score": 7, "amount": 90}
+  ]
+}

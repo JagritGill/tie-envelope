@@ -58,12 +58,24 @@ def audit(data):
             "maximum": {"total": high_total, "ids": high_ids}}
 
 
+def unique_object(pairs):
+    """Reject repeated JSON object keys before they can overwrite data."""
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("duplicate JSON object key")
+        result[key] = value
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("input", type=Path)
     args = parser.parse_args()
     try:
-        print(json.dumps(audit(json.loads(args.input.read_text(encoding="utf-8"))), indent=2))
+        data = json.loads(args.input.read_text(encoding="utf-8"),
+                          object_pairs_hook=unique_object)
+        print(json.dumps(audit(data), indent=2))
     except (ValueError, OSError) as exc:
         parser.exit(2, f"tie-envelope: {exc}\n")
 

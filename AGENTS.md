@@ -20,5 +20,6 @@ Preserve signed exact amounts, descending scores, zero-based offsets,
 and membership counts (not permutation counts). Both page edges may cut
 the same group. Don't use ID as a real sort criterion or assume a stable
 total guarantees stable row membership. Keep witnesses deterministic,
-fixtures synthetic and execution offline. After changing semantics rerun
+fixtures synthetic and execution offline. Reject duplicate JSON object names
+at the CLI loading boundary before auditing. After changing semantics rerun
 the oracle, refresh docs, and flag any unverified scope in the handoff.

@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 import subprocess
 import sys
+import tempfile
 import unittest
 
 from tie_envelope import audit
@@ -77,3 +78,28 @@ class AuditTests(unittest.TestCase):
                      {"offset": 0, "limit": 1, "rows": [dict(row, amount=1.0)]}):
             with self.subTest(data=data), self.assertRaises(ValueError):
                 audit(data)
+
+    def test_cli_rejects_duplicate_object_names(self):
+        args = [sys.executable, "-B", "tie_envelope.py"]
+        documents = [
+            '{"offset":0,"limit":1,"rows":[{"id":"a","score":1,"amount":2,"amount":99}]}',
+            '{"offset":0,"limit":1,"rows":[{"id":"a","score":1,"amount":99,"amount":2}]}',
+            '{"offset":0,"limit":1,"rows":[],"limit":1}',
+            r'{"offset":0,"limit":1,"rows":[{"id":"a","score":1,"amount":2,"amou\u006et":2}]}',
+        ]
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "input.json"
+            for raw in documents:
+                with self.subTest(raw=raw):
+                    path.write_text(raw, encoding="utf-8")
+                    result = subprocess.run(args + [str(path)], cwd=ROOT, capture_output=True)
+                    self.assertEqual(result.returncode, 2)
+                    self.assertEqual(result.stdout, b"")
+                    self.assertIn(b"duplicate JSON object key", result.stderr)
+            # Names repeated across distinct row objects remain valid.
+            path.write_text('{"offset":0,"limit":2,"rows":['
+                            '{"id":"a","score":1,"amount":2},'
+                            '{"id":"b","score":1,"amount":99}]}', encoding="utf-8")
+            result = json.loads(subprocess.check_output(args + [str(path)], cwd=ROOT))
+            self.assertEqual(result["minimum"], {"total": 101, "ids": ["a", "b"]})
+            self.assertEqual(result["maximum"], result["minimum"])

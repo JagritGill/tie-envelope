@@ -18,7 +18,9 @@ Python 3.13+; no installation or runtime dependencies. Supply one JSON
 object with a nonnegative integer `offset` and `limit` and up to 10,000
 `rows` of unique nonblank string `id`, integer `score` and signed integer
 `amount` (magnitude up to 10¹⁸). Higher scores rank first. Ties can permute
-freely. Amount might be minutes, cents or units. Invalid input exits 2.
+freely. Amount might be minutes, cents or units. Invalid input exits 2
+and emits no result. Duplicate JSON object names (including nested row
+fields) are invalid, even if their values agree.
 
 JSON lists forced rows, partially selected score groups, the number of
 possible membership sets, and exact extreme totals with membership
